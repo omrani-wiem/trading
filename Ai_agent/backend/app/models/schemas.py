@@ -184,6 +184,38 @@ class PerformanceMetrics(BaseModel):
     max_drawdown: float
 
 
+# ========== Portfolio Schemas ==========
+class PortfolioHolding(BaseModel):
+    symbol: str
+    side: str
+    quantity: float
+    current_price: float
+    market_value: float
+    allocation_percent: float
+    unrealized_pnl: float
+
+
+class PortfolioRecommendation(BaseModel):
+    title: str
+    detail: str
+    priority: str
+    action: str
+
+
+class PortfolioInsightsResponse(BaseModel):
+    total_portfolio_value: float
+    invested_value: float
+    cash_value: float
+    cash_ratio_percent: float
+    concentration_score: float
+    risk_level: str
+    profile_used: str
+    holdings_count: int
+    top_holding_symbol: Optional[str] = None
+    holdings: List[PortfolioHolding]
+    recommendations: List[PortfolioRecommendation]
+
+
 # ========== Economic Calendar Schemas ==========
 class EconomicEvent(BaseModel):
     id: str

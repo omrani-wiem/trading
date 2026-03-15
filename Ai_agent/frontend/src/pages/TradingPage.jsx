@@ -1,44 +1,99 @@
 import React, { useState } from 'react';
-import Dashboard from '../components/Dashboard';
-import TradingChart from '../components/TradingChart';
-import OrderForm from '../components/OrderForm';
-import PositionsList from '../components/PositionsList';
-import OrdersList from '../components/OrdersList';
-import EconomicCalendar from '../components/EconomicCalendar';
-import NewsFeed from '../components/NewsFeed';
-import Recommendations from '../components/Recommendations';
+import { Briefcase, BarChart3, TrendingUp, CheckSquare, Bell, Activity, Zap } from 'lucide-react';
+import PortfolioTab from '../components/PortfolioTab';
+import MarketAnalysisTab from '../components/MarketAnalysisTab';
+import PaperTradingTab from '../components/PaperTradingTab';
+import OrdersPositionsTab from '../components/OrdersPositionsTab';
+import AlertsTab from '../components/AlertsTab';
+import MonitoringTab from '../components/MonitoringTab';
+import PredictionTab from '../components/PredictionTab';
 
 const TradingPage = () => {
-  const [selectedSymbol, setSelectedSymbol] = useState('AAPL');
+  const [activeTab, setActiveTab] = useState('portfolio');
+
+  const tabs = [
+    {
+      id: 'portfolio',
+      label: 'Mon Portefeuille',
+      icon: Briefcase,
+      component: PortfolioTab,
+    },
+    {
+      id: 'market',
+      label: 'Analyse du Marché',
+      icon: BarChart3,
+      component: MarketAnalysisTab,
+    },
+    {
+      id: 'paper-trading',
+      label: 'Trading Fictif',
+      icon: TrendingUp,
+      component: PaperTradingTab,
+    },
+    {
+      id: 'orders',
+      label: 'Ordres & Positions',
+      icon: CheckSquare,
+      component: OrdersPositionsTab,
+    },
+    {
+      id: 'alerts',
+      label: 'Alertes',
+      icon: Bell,
+      component: AlertsTab,
+    },
+    {
+      id: 'monitoring',
+      label: 'Monitoring IA',
+      icon: Activity,
+      component: MonitoringTab,
+    },
+    {
+      id: 'predictions',
+      label: 'Prédictions',
+      icon: Zap,
+      component: PredictionTab,
+    },
+  ];
+
+  const currentTab = tabs.find(tab => tab.id === activeTab);
+  const TabComponent = currentTab?.component;
 
   return (
     <div className="space-y-6">
-      {/* Dashboard */}
-      <Dashboard />
-
-      {/* Recommandations */}
-      <Recommendations />
-
-      {/* Graphique et Formulaire */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <TradingChart symbol={selectedSymbol} />
-        </div>
-        <div>
-          <OrderForm symbol={selectedSymbol} />
+      {/* Barre de navigation des onglets - Thème sombre cohérent */}
+      <div className="bg-slate-800 rounded-lg shadow overflow-hidden border border-slate-700">
+        <div className="flex overflow-x-auto border-b border-slate-700">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-6 py-4 font-medium transition-all border-b-2 whitespace-nowrap ${
+                  isActive
+                    ? 'border-blue-500 text-blue-400 bg-slate-700'
+                    : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-700/50'
+                }`}
+              >
+                <Icon size={20} />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Positions */}
-      <PositionsList />
-
-      {/* Ordres */}
-      <OrdersList />
-
-      {/* Calendrier et News */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <EconomicCalendar />
-        <NewsFeed symbol={selectedSymbol} />
+      {/* Contenu de l'onglet actif */}
+      <div className="bg-slate-800 rounded-lg p-6 border border-slate-700 animate-fadeIn">
+        {TabComponent ? (
+          <TabComponent />
+        ) : (
+          <div className="flex items-center justify-center h-96">
+            <p className="text-slate-400 text-lg">Chargement...</p>
+          </div>
+        )}
       </div>
     </div>
   );

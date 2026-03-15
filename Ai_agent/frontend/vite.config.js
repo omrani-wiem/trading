@@ -10,6 +10,38 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
+      '/trading': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/market': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/analysis': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/recommendations': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/portfolio': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/screener': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/prediction': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/monitoring': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
       '/ws': {
         target: 'ws://localhost:8000',
         ws: true,

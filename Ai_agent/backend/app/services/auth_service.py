@@ -55,7 +55,10 @@ class AuthService:
     @staticmethod
     def authenticate_user(db: Session, username: str, password: str) -> Optional[User]:
         """Authentifie un utilisateur"""
-        user = db.query(User).filter(User.username == username).first()
+        # Accept username or email in the same login field for better UX.
+        user = db.query(User).filter(
+            (User.username == username) | (User.email == username)
+        ).first()
         if not user:
             return None
         if not AuthService.verify_password(password, user.hashed_password):

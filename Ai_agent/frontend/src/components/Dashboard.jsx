@@ -1,25 +1,59 @@
 import React, { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, Activity, DollarSign, BarChart3, Clock } from 'lucide-react';
+import { TrendingUp, TrendingDown, Activity, DollarSign, BarChart3, Clock, AlertCircle } from 'lucide-react';
 import { useTradingStore } from '../utils/tradingStore';
 
 const Dashboard = () => {
   const { dashboard, fetchDashboard, fetchPerformance, performance } = useTradingStore();
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchDashboard();
-    fetchPerformance();
-    
-    const interval = setInterval(() => {
-      fetchDashboard();
-    }, 5000);
+    const loadData = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        await fetchDashboard();
+        await fetchPerformance();
+      } catch (err) {
+        console.error('Erreur lors du chargement du dashboard:', err);
+        setError('Impossible de charger les données du dashboard');
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
+    loadData();
+    
+    const interval = setInterval(loadData, 5000);
     return () => clearInterval(interval);
   }, []);
 
-  if (!dashboard) {
+  // Données par défaut si l'API ne répond pas
+  const defaultDashboard = {
+    total_balance: 10000,
+    available_balance: 10000,
+    margin_used: 0,
+    total_pnl: 0,
+    open_positions: 0,
+    pending_orders: 0,
+    today_trades: 0
+  };
+
+  const defaultPerformance = {
+    total_return_percent: 0,
+    win_rate: 0,
+    total_trades: 0,
+    best_trade: 0,
+    worst_trade: 0
+  };
+
+  const dashboardData = dashboard || defaultDashboard;
+  const performanceData = performance || defaultPerformance;
+
+  if (isLoading && !dashboard) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
       </div>
     );
   }
@@ -27,39 +61,39 @@ const Dashboard = () => {
   const stats = [
     {
       name: 'Solde Total',
-      value: `$${dashboard.total_balance.toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
+      value: `${dashboardData.total_balance.toLocaleString('fr-FR', { minimumFractionDigits: 0 })} DT`,
       icon: DollarSign,
       color: 'bg-blue-500',
-      change: performance?.total_return_percent || 0
+      change: performanceData?.total_return_percent || 0
     },
     {
       name: 'Solde Disponible',
-      value: `$${dashboard.available_balance.toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
+      value: `${dashboardData.available_balance.toLocaleString('fr-FR', { minimumFractionDigits: 0 })} DT`,
       icon: Activity,
       color: 'bg-green-500'
     },
     {
       name: 'P&L Total',
-      value: `$${dashboard.total_pnl.toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`,
-      icon: dashboard.total_pnl >= 0 ? TrendingUp : TrendingDown,
-      color: dashboard.total_pnl >= 0 ? 'bg-green-500' : 'bg-red-500',
-      isProfit: dashboard.total_pnl >= 0
+      value: `${dashboardData.total_pnl.toLocaleString('fr-FR', { minimumFractionDigits: 0 })} DT`,
+      icon: dashboardData.total_pnl >= 0 ? TrendingUp : TrendingDown,
+      color: dashboardData.total_pnl >= 0 ? 'bg-green-500' : 'bg-red-500',
+      isProfit: dashboardData.total_pnl >= 0
     },
     {
       name: 'Positions Ouvertes',
-      value: dashboard.open_positions,
+      value: dashboardData.open_positions,
       icon: BarChart3,
       color: 'bg-purple-500'
     },
     {
       name: 'Ordres en Attente',
-      value: dashboard.pending_orders,
+      value: dashboardData.pending_orders,
       icon: Clock,
       color: 'bg-orange-500'
     },
     {
       name: "Trades Aujourd'hui",
-      value: dashboard.today_trades,
+      value: dashboardData.today_trades,
       icon: Activity,
       color: 'bg-cyan-500'
     }
@@ -67,16 +101,27 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-6">
+      {/* Message d'erreur si l'API n'a pas répondu */}
+      {error && (
+        <div className="bg-yellow-900/50 border border-yellow-600 rounded-lg p-4 flex items-start space-x-3">
+          <AlertCircle className="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+          <div>
+            <p className="text-yellow-200 font-semibold">Données par défaut affichées</p>
+            <p className="text-yellow-300 text-sm">{error}. Les données initiales sont affichées.</p>
+          </div>
+        </div>
+      )}
+
       {/* En-tête */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-800 rounded-lg p-6 text-white">
+      <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-6 text-white">
         <h1 className="text-3xl font-bold mb-2">Tableau de Bord</h1>
-        <p className="text-primary-100">Vue d'ensemble de votre compte de trading</p>
+        <p className="text-blue-100">Vue d'ensemble de votre compte de trading</p>
       </div>
 
       {/* Statistiques */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-slate-800 rounded-lg p-6 border border-slate-700 hover:border-primary-500 transition-colors">
+          <div key={index} className="bg-slate-800 rounded-lg p-6 border border-slate-700 hover:border-blue-400 transition-colors">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <p className="text-slate-400 text-sm font-medium mb-2">{stat.name}</p>
@@ -98,29 +143,27 @@ const Dashboard = () => {
       </div>
 
       {/* Performance Metrics */}
-      {performance && (
-        <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-          <h2 className="text-xl font-bold text-white mb-4">Métriques de Performance</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div>
-              <p className="text-slate-400 text-sm">Taux de Réussite</p>
-              <p className="text-2xl font-bold text-white">{performance.win_rate.toFixed(1)}%</p>
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">Total Trades</p>
-              <p className="text-2xl font-bold text-white">{performance.total_trades}</p>
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">Profit Factor</p>
-              <p className="text-2xl font-bold text-white">{performance.profit_factor.toFixed(2)}</p>
-            </div>
-            <div>
-              <p className="text-slate-400 text-sm">Max Drawdown</p>
-              <p className="text-2xl font-bold text-red-400">${performance.max_drawdown.toFixed(2)}</p>
-            </div>
+      <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
+        <h2 className="text-xl font-bold text-white mb-4">Métriques de Performance</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div>
+            <p className="text-slate-400 text-sm">Taux de Réussite</p>
+            <p className="text-2xl font-bold text-white">{(performanceData.win_rate || 0).toFixed(1)}%</p>
+          </div>
+          <div>
+            <p className="text-slate-400 text-sm">Total Trades</p>
+            <p className="text-2xl font-bold text-white">{performanceData.total_trades || 0}</p>
+          </div>
+          <div>
+            <p className="text-slate-400 text-sm">Retour</p>
+            <p className="text-2xl font-bold text-white">{(performanceData.total_return_percent || 0).toFixed(2)}%</p>
+          </div>
+          <div>
+            <p className="text-slate-400 text-sm">Meilleur Trade</p>
+            <p className="text-2xl font-bold text-green-400">{(performanceData.best_trade || 0).toFixed(2)} DT</p>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Compliance Badge */}
       <div className="bg-gradient-to-r from-green-900/50 to-green-800/50 border border-green-600 rounded-lg p-4">

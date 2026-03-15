@@ -2,10 +2,12 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
-import { LayoutDashboard, TrendingUp, LogOut, Shield, Menu, X } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, LogOut, Shield, Menu, X, Activity, Zap } from 'lucide-react';
 import { useAuthStore } from './utils/authStore';
 import LoginPage from './pages/LoginPage';
 import TradingPage from './pages/TradingPage';
+import MonitoringPage from './pages/MonitoringPage';
+import PredictionPage from './pages/PredictionPage';
 
 const queryClient = new QueryClient();
 
@@ -53,6 +55,22 @@ const Layout = ({ children }) => {
             >
               <TrendingUp className="w-5 h-5" />
               {isSidebarOpen && <span>Trading</span>}
+            </Link>
+
+            <Link
+              to="/monitoring"
+              className="flex items-center space-x-3 px-4 py-3 text-white hover:bg-slate-700 rounded-lg transition-colors"
+            >
+              <Activity className="w-5 h-5" />
+              {isSidebarOpen && <span>Monitoring IA</span>}
+            </Link>
+
+            <Link
+              to="/predictions"
+              className="flex items-center space-x-3 px-4 py-3 text-white hover:bg-slate-700 rounded-lg transition-colors"
+            >
+              <Zap className="w-5 h-5" />
+              {isSidebarOpen && <span>Prédictions</span>}
             </Link>
           </nav>
         </div>
@@ -128,6 +146,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <TradingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/monitoring"
+            element={
+              <ProtectedRoute>
+                <MonitoringPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/predictions"
+            element={
+              <ProtectedRoute>
+                <PredictionPage />
               </ProtectedRoute>
             }
           />

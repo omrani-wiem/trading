@@ -5,7 +5,8 @@ import logging
 
 from .config.settings import settings
 from .config.database import engine, Base
-from .api import auth, trading, market, analysis, screener, recommendations
+from .api import auth, trading, market, analysis, screener, recommendations, portfolio, monitoring, prediction
+from .services.dataset_service import dataset_service
 
 # Configuration du logging
 logging.basicConfig(level=logging.INFO)
@@ -58,9 +59,44 @@ app.include_router(market.router)
 app.include_router(analysis.router)
 app.include_router(screener.router)
 app.include_router(recommendations.router)
+app.include_router(portfolio.router)
+app.include_router(monitoring.router)
+app.include_router(prediction.router)
 
 
-@app.get("/")
+@app.on_event("startup")
+async def startup_event():
+    """Pré-charger les datasets au démarrage"""
+    logger.info("🚀 Démarrage du serveur...")
+    try:
+        logger.info("📊 Pré-chargement des datasets en cache...")
+        raw_data = dataset_service.load_all_datasets()
+        logger.info(f"✅ Données brutes chargées: {len(raw_data)} lignes")
+        logger.info(f"Colonnes: {list(raw_data.columns)}")
+        
+        clean_data = dataset_service.clean_dataset(raw_data)
+        logger.info(f"✅ Dataset nettoyé: {len(clean_data)} lignes")
+        
+        symbols = dataset_service.get_available_symbols(clean_data)
+        
+        # Stocker en cache global (même cache que prediction.py)
+        from .api import prediction as pred_api
+        pred_api._dataset_cache = clean_data
+        pred_api._dataset_symbols = symbols
+        
+        logger.info(f"✅ {len(symbols)} symboles pré-chargés en cache (SFBT, BT, BIAT, etc.)")
+        logger.info(f"✅ {len(clean_data)} enregistrements disponibles")
+    except Exception as e:
+        import traceback
+        logger.error(f"❌ Erreur lors du pré-chargement: {e}")
+        logger.error(traceback.format_exc())
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Event de fermeture"""
+    logger.info("🛑 Arrêt du serveur...")
+
 def root():
     """Endpoint racine"""
     return {

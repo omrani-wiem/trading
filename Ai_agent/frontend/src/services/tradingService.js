@@ -46,6 +46,14 @@ export const tradingService = {
     return response.data;
   },
 
+  // Insights portefeuille
+  async getPortfolioInsights(profile = 'equilibre') {
+    const response = await api.get('/portfolio/insights', {
+      params: { profile }
+    });
+    return response.data;
+  },
+
   // Transactions
   async getTransactions(limit = 50, offset = 0) {
     const response = await api.get('/trading/transactions', {

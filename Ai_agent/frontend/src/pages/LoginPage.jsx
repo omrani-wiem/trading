@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuthStore();
+  const { login, error: authError } = useAuthStore();
   const [isLogin, setIsLogin] = useState(true);
   const [formData, setFormData] = useState({
     username: '',
@@ -121,7 +121,7 @@ const LoginPage = () => {
               <label className="block text-slate-300 text-sm font-medium mb-2">
                 <div className="flex items-center space-x-2">
                   <User className="w-4 h-4" />
-                  <span>Nom d'utilisateur</span>
+                  <span>Nom d'utilisateur ou email</span>
                 </div>
               </label>
               <input
@@ -163,7 +163,21 @@ const LoginPage = () => {
                 isLogin ? 'Se connecter' : 'S\'inscrire'
               )}
             </button>
+
+            {authError && (
+              <div className="bg-red-900/30 border border-red-700 rounded-lg px-3 py-2 text-sm text-red-200">
+                {authError}
+              </div>
+            )}
           </form>
+
+          {isLogin && (
+            <div className="mt-4 p-3 rounded-lg border border-sky-700 bg-sky-900/20">
+              <p className="text-xs text-sky-300 font-semibold">Compte de demonstration</p>
+              <p className="text-xs text-sky-200 mt-1">Identifiant: <span className="font-semibold">demo</span> ou <span className="font-semibold">demo@trading.com</span></p>
+              <p className="text-xs text-sky-200">Mot de passe: <span className="font-semibold">demo123</span></p>
+            </div>
+          )}
 
           {/* Sécurité */}
           <div className="mt-6 p-4 bg-green-900/20 border border-green-600 rounded-lg">
